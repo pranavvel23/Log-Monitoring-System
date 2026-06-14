@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: log-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: log-backend
+  template:
+    metadata:
+      labels:
+        app: log-backend
+    spec:
+      containers:
+        - name: backend
+          image: log-monitoring-system-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: MONGO_URI
+              value: "mongodb://mongodb:27017"
+            - name: PYTHONPATH
+              value: "/app"
+          resources:
+            limits:
+              cpu: "1"
+              memory: "1024Mi"
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: log-backend
+spec:
+  ports:
+    - port: 8000
+      targetPort: 8000
+  selector:
+    app: log-backend
+  type: ClusterIP
